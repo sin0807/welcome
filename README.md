@@ -46,3 +46,6 @@ npm run dev
 
 - 部署手册：[deploy/DEPLOY.md](deploy/DEPLOY.md)
 - Prompt 调试心得：[docs/PROMPT_LOG.md](docs/PROMPT_LOG.md)
+- 最终说明文档（5 个规定标题）：[docs/INTERVIEW_REPORT.md](docs/INTERVIEW_REPORT.md)
+- 验收脚本：`bash scripts/verify-api.sh`（降级专项见 DEPLOY.md §7）；
+  Postman 版：[scripts/demo.postman_collection.json](scripts/demo.postman_collection.json)

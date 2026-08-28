@@ -3,6 +3,7 @@ package com.example.demo.common;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -25,6 +26,13 @@ public class GlobalExceptionHandler {
                 .map(f -> f.getDefaultMessage())
                 .orElse("参数不合法");
         return ResponseEntity.badRequest().body(new ApiError("VALIDATION_ERROR", msg));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException e) {
+        // 请求体不是合法 JSON（语法错误/类型不匹配）：这是调用方的问题，返回 400 而非 500
+        log.warn("请求体无法解析: {}", e.getMessage());
+        return ResponseEntity.badRequest().body(new ApiError("INVALID_BODY", "请求体不是合法的 JSON"));
     }
 
     @ExceptionHandler(Exception.class)

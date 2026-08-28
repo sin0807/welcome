@@ -93,10 +93,33 @@ BASE_URL=https://<你的应用>.onrender.com bash scripts/verify-api.sh
 
 1. 匿名/普通账号访问资源 B → **401/403**（curl 直连，绕开前端，证明后端强制）
 2. `vip_demo` 访问资源 B → **200**
-3. 注册/重复名 409/违规名 400/密码错误 401/资源 A 200/健康检查 200
+3. 模拟 LLM 故障时注册降级完成（不卡死/不 500）——见下方"降级专项"
+4. 注册/重复名 409/违规名 400/密码错误 401/资源 A 200/健康检查 200
 
 > 这一条就是"生产环境确认资源 B 确实拒绝未授权访问，不是只在本地测过"的证据，
 > 把脚本输出贴进最终文档附录。
+
+### 降级专项：模拟 LLM 故障（阶段4.5 第 3 条）
+
+降级策略通过 `MODERATION_MODE` 环境变量控制（`normal|down|slow`），
+`down` 会跳过 LLM 调用直接走"放行 + PENDING_REVIEW"，`slow` 模拟超时后降级。
+两条命令都能本地跑通；生产上要"真实故障下注册不瘫痪"的证据，用两段式：
+
+```bash
+# 第 1 段：normal 模式常规验收（第 3 条会自动跳过）
+BASE_URL=https://<你的应用>.onrender.com bash scripts/verify-api.sh
+
+# 第 2 段：Render 上把 MODERATION_MODE 临时改成 down 并重新部署（约 2-3 分钟），再跑：
+RUN_DOWNGRADE_TEST=1 BASE_URL=https://<你的应用>.onrender.com bash scripts/verify-api.sh
+
+# 演示当天前把 MODERATION_MODE 改回 normal 重新部署
+```
+
+第 2 段断言：降级注册仍返回 **201** 且用户带 `PENDING_REVIEW` 标记、
+token 可正常使用（访问资源 A 200）、可再次登录——即"LLM 挂了注册不瘫痪"。
+若实例实际不在 down 模式，该段会如实报失败（防止误以为测过降级）。
+
+Postman 版验收脚本：[scripts/demo.postman_collection.json](../scripts/demo.postman_collection.json)
 
 ## 8. 免费实例的已知特性（演示当天不要被吓到）
 
