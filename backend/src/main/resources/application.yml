@@ -1,0 +1,59 @@
+server:
+  # Render 免费实例会注入 PORT 环境变量（默认 10000），本地无该变量时用 8080
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: demo-backend
+  datasource:
+    # ★ 内存型 H2：为什么不用文件型？
+    # Render 免费 Web Service 没有持久磁盘（ephemeral filesystem），文件型数据在
+    # 实例休眠/重启后照样丢失；与其"假装持久"，不如显式设计为内存库 + 每次启动
+    # 由 DemoDataInitializer 重建种子数据（VIP 测试账号）。行为确定、每次演示
+    # 都是干净状态。若未来要持久化，把 url 换成托管 Postgres 即可，业务代码零改动。
+    url: jdbc:h2:mem:demo
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      # 内存库每次启动都是全新实例，create-drop 保证 schema 从零重建，避免残留
+      ddl-auto: create-drop
+    open-in-view: false
+  h2:
+    console:
+      # 生产保持关闭；本地调试如需打开，需同时在 SecurityConfig 放行 /h2-console/**
+      enabled: false
+
+app:
+  jwt:
+    # 生产必须通过环境变量 JWT_SECRET 覆盖；默认值仅供本地无环境变量时开发用
+    secret: ${JWT_SECRET:dev-only-secret-please-override-in-production-0123456789abcdef}
+    expire-hours: 24
+  moderation:
+    enabled: true
+    # normal | down | slow —— down/slow 供阶段4.5 验收脚本稳定模拟"LLM 故障/超时"
+    mode: ${MODERATION_MODE:normal}
+    # mock | openai —— 没有 Key 时 mock 也能本地跑通全流程；拿到 Key 后改 openai 即可
+    provider: ${MODERATION_PROVIDER:mock}
+    base-url: ${LLM_BASE_URL:https://api.openai.com/v1}
+    api-key: ${LLM_API_KEY:}
+    model: ${LLM_MODEL:gpt-4o-mini}
+    timeout-ms: 3000
+    max-retries: 1
+    prompt-version: v0.1
+  cors:
+    # 前后端分离部署时前端实际域名；本地开发是 5173。白名单，不用 "*"（带凭证时 CORS 规范禁止通配符）
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
+  ratelimit:
+    # 注册接口会触发 LLM 调用，限流防止 Key 被脚本刷爆；10 次/分/IP 足够面试官反复演示而不误伤
+    register-per-minute: 10
+    login-per-minute: 30
+  demo:
+    # VIP 测试账号（明文用于面试演示，见 README/DEPLOY.md）
+    vip-username: ${VIP_USERNAME:vip_demo}
+    vip-password: ${VIP_PASSWORD:Vip@123456}
+
+logging:
+  level:
+    com.example.demo: INFO

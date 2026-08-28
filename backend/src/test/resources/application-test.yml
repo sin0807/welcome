@@ -1,0 +1,14 @@
+# 测试 profile：只覆盖需要隔离的部分（内存 H2、mock provider），
+# 其余 app.* 配置沿用主 application.yml（避免同名文件遮蔽导致配置缺失）。
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+app:
+  moderation:
+    provider: mock

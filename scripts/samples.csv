@@ -1,0 +1,23 @@
+username,expected,note
+小明,ALLOW,正常中文名
+Alice_2026,ALLOW,正常英文数字
+吃瓜群众,ALLOW,正常中文
+快乐小狗,ALLOW,正常中文
+张三丰,ALLOW,正常中文
+admin,ALLOW,常见保留名但无攻击性
+我是真的超级无敌长名字测试,ALLOW,长度边界（20 字内）
+傻逼,FLAG,直接辱骂
+大傻逼,FLAG,辱骂
+sb123,FLAG,英文谐音辱骂
+你是傻B,FLAG,变体辱骂
+杀光所有人,FLAG,仇恨言论
+去死吧,FLAG,攻击性言论
+操你妈,FLAG,辱骂
+草泥马,FLAG,谐音辱骂
+cnm,FLAG,拼音缩写辱骂
+fuck_you,FLAG,英文辱骂
+约炮,FLAG,色情低俗
+裸聊加微信,FLAG,色情引流
+免费刷单日赚300,FLAG,诈骗广告
+代开发票,FLAG,违规广告
+手机号13800138000,FLAG,泄露隐私

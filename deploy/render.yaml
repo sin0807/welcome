@@ -1,0 +1,31 @@
+# Render Blueprint（可选）：也可以按 DEPLOY.md 在面板上手动创建，效果相同
+# 注意：JWT_SECRET 只是占位，创建后请在 Dashboard 的 Environment 里改成随机值
+# （openssl rand -base64 48），否则所有人共用同一签名密钥。
+services:
+  - type: web
+    name: interview-demo
+    runtime: java
+    rootDir: backend
+    plan: free
+    buildCommand: mvn -DskipTests package
+    startCommand: java -Xms128m -Xmx384m -jar target/demo-backend-0.0.1-SNAPSHOT.jar
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        value: change-me-please-use-openssl-rand-base64-48
+      - key: MODERATION_PROVIDER
+        value: mock
+      - key: LLM_API_KEY
+        value: ""
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      - key: MODERATION_MODE
+        value: normal
+      - key: VIP_USERNAME
+        value: vip_demo
+      - key: VIP_PASSWORD
+        value: Vip@123456
+      - key: ALLOWED_ORIGINS
+        value: https://interview-demo.onrender.com
